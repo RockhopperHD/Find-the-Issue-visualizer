@@ -1,19 +1,19 @@
-
 import React, { useState } from 'react';
 import { JsonType } from '../types';
 
 interface JsonInputScreenProps {
-  onStart: (jsonString: string, type: JsonType) => void;
+  onStart: (jsonString: string, type: JsonType, isPlayMode: boolean) => void;
   error: string | null;
 }
 
 const JsonInputScreen: React.FC<JsonInputScreenProps> = ({ onStart, error }) => {
   const [jsonString, setJsonString] = useState('');
   const [jsonType, setJsonType] = useState<JsonType>(JsonType.Type1);
+  const [isPlayMode, setIsPlayMode] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onStart(jsonString, jsonType);
+    onStart(jsonString, jsonType, isPlayMode);
   };
 
   return (
@@ -59,6 +59,20 @@ const JsonInputScreen: React.FC<JsonInputScreenProps> = ({ onStart, error }) => 
 }`}
           />
         </div>
+        
+        <div className="flex items-center justify-center mb-6">
+          <input
+            id="play-mode-checkbox"
+            type="checkbox"
+            checked={isPlayMode}
+            onChange={(e) => setIsPlayMode(e.target.checked)}
+            className="w-4 h-4 text-cyan-600 bg-gray-700 border-gray-600 rounded focus:ring-cyan-500 focus:ring-offset-gray-800"
+          />
+          <label htmlFor="play-mode-checkbox" className="ml-2 text-sm font-medium text-gray-300 cursor-pointer">
+            I actually want to play
+          </label>
+        </div>
+
 
         {error && (
           <div className="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg mb-6 text-center">

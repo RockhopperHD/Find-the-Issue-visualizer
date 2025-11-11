@@ -1,4 +1,3 @@
-
 export enum JsonType {
   Type1 = "Type1",
   Type2 = "Type2",
@@ -25,6 +24,7 @@ export interface JsonData2 {
 export interface SentenceData {
   id: number;
   brokenHtml: string;
+  originalSentence: string;
   incorrectToCorrectMap: Record<string, string>;
   allIncorrectWordsInSentence: string[];
 }

@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { JsonType, type ActivityData, type JsonData1, type JsonData2, isJsonData1, isJsonData2 } from './types';
 import JsonInputScreen from './components/JsonInputScreen';
@@ -7,9 +6,10 @@ import ActivityScreen from './components/ActivityScreen';
 function App() {
   const [view, setView] = useState<'input' | 'activity'>('input');
   const [activityData, setActivityData] = useState<ActivityData | null>(null);
+  const [isPlayMode, setIsPlayMode] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleStartActivity = useCallback((jsonString: string, type: JsonType) => {
+  const handleStartActivity = useCallback((jsonString: string, type: JsonType, playMode: boolean) => {
     setError(null);
     if (!jsonString.trim()) {
       setError("JSON input cannot be empty.");
@@ -29,6 +29,7 @@ function App() {
       }
 
       setActivityData(data);
+      setIsPlayMode(playMode);
       setView('activity');
 
     } catch (e: any) {
@@ -46,7 +47,7 @@ function App() {
       return acc;
     }, {} as Record<string, string>);
     
-    return processSentences(data.sentence_broken, incorrectToCorrectMap);
+    return processSentences(data.sentence_broken, data.sentence_original, incorrectToCorrectMap);
   };
 
   const processType2 = (data: JsonData2): ActivityData => {
@@ -55,10 +56,10 @@ function App() {
       return acc;
     }, {} as Record<string, string>);
 
-    return processSentences(data.sentence_broken, incorrectToCorrectMap);
+    return processSentences(data.sentence_broken, data.sentence_original, incorrectToCorrectMap);
   };
 
-  const processSentences = (brokenSentences: string[], incorrectToCorrectMap: Record<string, string>): ActivityData => {
+  const processSentences = (brokenSentences: string[], originalSentences: string[], incorrectToCorrectMap: Record<string, string>): ActivityData => {
     const sentences = brokenSentences.map((html, index) => {
       const incorrectWordsInSentence = (html.match(/<span>(.*?)<\/span>/g) || [])
         .map(span => span.replace(/<\/?span>/g, ''));
@@ -66,6 +67,7 @@ function App() {
       return {
         id: index,
         brokenHtml: html,
+        originalSentence: originalSentences[index],
         incorrectToCorrectMap: incorrectToCorrectMap,
         allIncorrectWordsInSentence: incorrectWordsInSentence,
       };
@@ -87,7 +89,7 @@ function App() {
           <JsonInputScreen onStart={handleStartActivity} error={error} />
         )}
         {view === 'activity' && activityData && (
-          <ActivityScreen data={activityData} onBack={handleGoBack} />
+          <ActivityScreen data={activityData} onBack={handleGoBack} isPlayMode={isPlayMode} />
         )}
       </div>
     </div>
