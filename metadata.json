@@ -1,0 +1,5 @@
+{
+  "name": "Spot the Word Activity Visualizer",
+  "description": "An application to visualize 'spot-the-wrong-word' activities from a JSON input. Users can select a JSON format, paste their data, and interact with the generated activity to verify its correctness.",
+  "requestFramePermissions": []
+}
